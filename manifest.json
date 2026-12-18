@@ -1,0 +1,16 @@
+{
+  "name": "Ruang Belajar SRL Luring (alpha 2)",
+  "short_name": "SRL Luring",
+  "description": "Purwarupa offline-first untuk Self Regulated Learning: target, video mikro, kuis dan refleksi yang tetap jalan tanpa internet.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4fafc",
+  "theme_color": "#c8155a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

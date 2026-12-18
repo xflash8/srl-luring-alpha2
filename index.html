@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruang Belajar SRL Luring (alpha 2)</title>
+  <meta name="theme-color" content="#c8155a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script>window.RB_CONFIG = {"mode": "pwa", "api": "https://script.google.com/macros/s/AKfycbw98mN3CchUr0FtJt2F5S-3aG9_74hNyI7TiBTs-9MmKWGP7Zs3Kpq0gu1U1Wq4OHaU2w/exec", "version": "alpha 2"};</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  color-scheme:light dark;
+  --ice:light-dark(#dff1f7,#06222e);
+  --bg:light-dark(#f4fafc,#041820);
+  --card:light-dark(#ffffff,#0b2f3d);
+  --ink:light-dark(#06222e,#e6f4f8);
+  --muted:light-dark(#4b6772,#9dbac4);
+  --line:light-dark(#c9e2ea,#1c4757);
+  --pink:#c8155a;
+  --ok:light-dark(#0b7a4b,#4fd69c);
+  --warn:light-dark(#a35a00,#ffb347);
+  --bad:light-dark(#b3123f,#ff6b8f);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0 0 .6rem}
+h1{font-size:clamp(28px,5vw,44px)}
+h2{font-size:clamp(21px,3vw,27px);margin-top:1.6rem}
+h3{font-size:17px;margin-top:.4rem}
+p{margin:.3rem 0 .8rem}
+a{color:inherit}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(14px,3vw,28px);background:var(--ink);color:var(--ice)}
+.brand{display:flex;gap:10px;align-items:center}
+.brand small{display:block;opacity:.8;font-size:13px}
+.logo{color:var(--pink);display:grid}
+.conn{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.pill{padding:4px 12px;border-radius:99px;font-weight:600;font-size:14px;background:#ffffff22}
+.pill.online{background:#4fd69c;color:#03140c;font-weight:700}
+.pill.offline{background:#ffd400;color:#000;border:2px solid #000;font-weight:700;letter-spacing:.02em}
+.pill.offline::before{content:"\25CF  ";color:#b00020}
+.pill.error{background:var(--pink);color:#fff}
+.sw{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font-size:14px;min-height:44px}
+.sw input{appearance:none;width:40px;height:22px;border-radius:99px;background:#88a3ad;position:relative;cursor:pointer;flex:none;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--pink)}
+.sw input:checked::after{left:21px}
+.sw.small{font-size:13.5px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 clamp(10px,3vw,24px);background:var(--ice);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:44px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--pink)}
+
+main{max-width:1180px;margin:0 auto;padding:16px clamp(14px,3vw,28px) 90px}
+.view{display:none}.view.on{display:block}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:stretch;background:var(--ice);border-radius:18px;overflow:hidden}
+.hero-img{min-height:280px;background:var(--ink)}
+.hero-img img,.hero-img .ph{width:100%;height:100%;object-fit:cover;display:block;min-height:280px}
+.hero-text{padding:22px 22px 22px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--card);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 26px/1.1 "Space Grotesk",sans-serif}
+.kpi span{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero-text{padding:0 16px 18px}.hero-img,.hero-img img,.hero-img .ph{min-height:200px}}
+
+/* Phases */
+.phases{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;counter-reset:p}
+.phases li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;counter-increment:p}
+.phases li b{display:block}
+.phases li b::before{content:counter(p) ". "}
+.phases li span{font-size:14px;color:var(--muted)}
+.phases li.now{border-color:var(--pink);box-shadow:0 0 0 3px #ff2e7e22}
+.phases li.now b::after{content:" (sekarang)";color:var(--pink);font-weight:600}
+@media(max-width:640px){.phases{grid-template-columns:minmax(0,1fr)}}
+
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pillar{text-align:left;background:var(--ink);color:var(--ice);border:0;border-radius:14px;padding:16px;cursor:pointer;min-height:44px}
+.pillar b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px;margin-bottom:4px}
+.pillar span{font-size:14px;opacity:.85}
+@media(max-width:640px){.pillars{grid-template-columns:minmax(0,1fr)}}
+
+/* Modules */
+.row-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.row-head h2{margin-top:1rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .thumb{height:130px;background:var(--ice)}
+.card .thumb img,.card .thumb .ph{width:100%;height:130px;object-fit:cover;display:block}
+.card .body{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:16.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;padding:2px 8px;border-radius:99px;background:var(--ice);color:var(--ink)}
+.tag.ok{background:#4fd69c33;color:var(--ok)}
+.tag.no{background:#ffb34733;color:var(--warn)}
+.card .actions{margin-top:auto}
+.reader{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.reader .media{margin:12px 0;border-radius:12px;overflow:hidden;background:var(--ice)}
+.reader video,.reader iframe,.reader img{display:block;width:100%;border:0}
+.reader iframe{height:480px;background:#fff}
+.reader .cap{font-size:13px;color:var(--muted);padding:6px 2px}
+
+/* Buttons */
+.btn{border:2px solid var(--ink);background:transparent;border-radius:10px;padding:9px 16px;min-height:44px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.small{min-height:40px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+
+/* Task */
+.task-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.task-head h2{margin-top:1rem}
+.deadline{background:var(--ink);color:var(--ice);border-radius:12px;padding:8px 14px;text-align:right}
+.deadline small{display:block;font-size:12.5px;opacity:.8}
+.deadline strong{font:700 26px/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.editor{background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.editor:focus-within{border-color:var(--pink)}
+.editor textarea{width:100%;border:0;padding:14px;resize:vertical;background:transparent;font-size:16px;line-height:1.6;outline:none}
+.editor-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.save{font-weight:600}
+.save.ok{color:var(--ok)}.save.wait{color:var(--warn)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.two .panel{margin-top:0}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.list li{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:14px}
+.list li .meta{color:var(--muted);font-size:12.5px}
+.st{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.st.wait{background:#ffb34733;color:var(--warn)}
+.st.ok{background:#4fd69c33;color:var(--ok)}
+.st.err{background:#ff2e7e22;color:var(--bad)}
+
+/* SRL */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer}
+.seg button.on{border-color:var(--pink);background:var(--pink);color:#fff}
+.srl{display:none}.srl.on{display:block}
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.inline input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.checks{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.checks li{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:48px}
+.checks input{width:22px;height:22px;accent-color:var(--pink);flex:none}
+.checks li.done span{text-decoration:line-through;color:var(--muted)}
+.checks li button{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;min-height:40px;padding:0 8px}
+.timer{font:700 clamp(48px,10vw,72px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;margin:6px 0}
+.bar{height:12px;border-radius:99px;background:var(--bg);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--pink)}
+.prow{font-size:14px}
+.lik{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lik p{margin:0 0 6px;font-weight:500}
+.lik .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lik label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px 4px;cursor:pointer;min-height:44px}
+.lik input{accent-color:var(--pink)}
+.lik label:has(input:checked){border-color:var(--pink)}
+.lbl{display:block;font-weight:600;margin:12px 0 6px}
+#refText{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);font-size:16px}
+
+/* Help */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.scroll{overflow-x:auto}
+.credits{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+.credits th,.credits td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+
+/* Placeholder (pratinjau tanpa media eksternal) */
+.ph{display:flex;align-items:flex-end;padding:12px;color:#fff;font-size:13px;background:linear-gradient(135deg,#06222e,#145b70 60%,#ff2e7e)}
+.ph.tall{min-height:240px}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--ice);padding:10px 16px;border-radius:12px;max-width:min(92vw,520px);font-size:14.5px;transition:transform .25s;z-index:20}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== v0.2: akun, media luring, kelas ===== */
+.ver{font:600 11px/1 Inter,sans-serif;background:var(--pink);color:#fff;border-radius:99px;padding:3px 7px;vertical-align:middle}
+.userchip{border:1px solid #ffffff55;background:#ffffff1a;color:var(--ice);border-radius:99px;padding:6px 12px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer}
+.userchip small{opacity:.8;font-weight:500}
+.gate{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--ink) 70%,transparent);display:grid;place-items:center;padding:16px;overflow:auto}
+.gate[hidden]{display:none}
+.gate-box{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);box-shadow:0 20px 60px #0006}
+.gate-box h2{margin-top:0}
+.gate-box input,.gate-box select{width:100%;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.gate-box .lbl{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
+#gMsg{color:var(--bad);min-height:1.2em;margin-top:8px}
+.devusers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.devusers button{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;min-height:40px;font-weight:600;cursor:pointer}
+.devusers button.on{border-color:var(--pink)}
+.mstat{font-size:12.5px;font-weight:600}
+.mstat.ok{color:var(--ok)}.mstat.no{color:var(--warn)}.mstat.bad{color:var(--bad)}
+.pdfbox{background:#e9eef0;padding:10px;max-height:640px;overflow:auto;text-align:center}
+.pdfbox canvas{max-width:100%;height:auto;box-shadow:0 2px 10px #0003;background:#fff;display:block;margin:0 auto 10px}
+.pdfnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px}
+.kelas-sub{font-size:13.5px;margin:6px 0 0;padding-left:18px}
+#kelasTable td,#kelasTable th{white-space:nowrap}
+#kelasTable button{white-space:nowrap}
+
+/* ===== alpha: SRL, kuis, paket, ringkasan ===== */
+.hsync{border:2px solid #ffffff;background:transparent;color:#fff;border-radius:99px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
+.hsync.has{background:#ffd400;color:#000;border-color:#ffd400}
+.hsync:disabled{opacity:.6;cursor:wait}
+.pkg{font-weight:600;margin:4px 0}
+.pkg.over{color:var(--bad)}
+.bar.thin{height:6px}
+.tgt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.tgt label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.tgt input{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.tgt p{grid-column:1/-1;margin:0}
+.quiz{margin-top:18px;border-top:2px solid var(--line);padding-top:12px}
+.qitem{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.qitem p.qq{font-weight:600;margin:0 0 8px}
+.qopts{display:grid;gap:6px}
+.qopts button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer;font:inherit;color:inherit}
+.qopts button:hover:not(:disabled){border-color:var(--ink)}
+.qopts button:disabled{cursor:default}
+.qopts button.right{border-color:var(--ok);background:#4fd69c26}
+.qopts button.wrong{border-color:var(--bad);background:#ff2e7e1a}
+.qfb{margin-top:8px;font-size:14.5px;font-weight:500}
+.qfb.ok{color:var(--ok)}.qfb.no{color:var(--bad)}
+.qfb small{display:block;color:var(--muted);font-weight:400}
+.qsum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chart{display:grid;gap:12px;margin-top:8px}
+.crow b{display:block;font-size:14px;margin-bottom:4px}
+.cbars{display:grid;gap:4px}
+.cbar{display:grid;grid-template-columns:72px 1fr 92px;gap:8px;align-items:center;font-size:13px}
+.cbar .tr{height:14px;border-radius:99px;background:var(--bg);overflow:hidden}
+.cbar .tr i{display:block;height:100%}
+.cbar.t i{background:#7a8f97}
+.cbar.a i{background:var(--pink)}
+.cbar.a.met i{background:var(--ok)}
+.cbar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+</style>
+
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><path d="M16 3 3 9.5 16 16l13-6.5z" fill="currentColor"/><path d="M8 13v6.5c0 2.6 3.6 4.5 8 4.5s8-1.9 8-4.5V13" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      </span>
+      <div>
+        <strong>Ruang Belajar SRL Luring <span class="ver">alpha 2</span></strong>
+        <small id="course">Memuat mata kuliah...</small>
+      </div>
+    </div>
+    <div class="conn">
+      <span id="connPill" class="pill" role="status">Memeriksa...</span>
+      <button class="hsync" id="installBtn" type="button" hidden>Pasang aplikasi</button>
+      <button class="hsync" id="hdrSync" type="button">Sinkronkan</button>
+      <button class="userchip" id="userChip" hidden aria-label="Akun dan ganti pengguna"></button>
+      <label class="sw"><input type="checkbox" id="simOffline"><span>Simulasi luring</span></label>
+      <label class="sw"><input type="checkbox" id="simError"><span>Simulasi galat 504</span></label>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Menu utama">
+    <button data-view="home" class="on">Beranda</button>
+    <button data-view="rencana">Target &amp; Refleksi</button>
+    <button data-view="modul">Modul &amp; Kuis</button>
+    <button data-view="tugas">Tugas</button>
+    <button data-view="kelas" id="tabKelas" hidden>Kelas</button>
+    <button data-view="akun">Akun</button>
+    <button data-view="bantuan">Bantuan</button>
+  </nav>
+
+  <main id="app">
+    <!-- BERANDA -->
+    <section id="v-home" class="view on">
+      <div class="hero">
+        <div class="hero-img" id="heroImg"></div>
+        <div class="hero-text">
+          <h1>Tetap belajar mandiri walau sinyal hilang</h1>
+          <p>Tetapkan target selagi daring, tonton video mikro dan kerjakan kuis saat luring, lalu lihat capaian Anda begitu sinyal kembali.</p>
+          <div class="kpis" id="kpis"></div>
+        </div>
+      </div>
+
+      <h2>Alur belajar SRL tiga fase</h2>
+      <ol class="phases" id="phases">
+        <li data-p="fore"><b>Forethought daring</b><span>Tetapkan target belajar dan unduh paket modul ke perangkat.</span></li>
+        <li data-p="perf"><b>Performance luring</b><span>Tonton video mikro, kerjakan kuis dengan umpan balik instan tanpa internet.</span></li>
+        <li data-p="refl"><b>Reflective Reconnection</b><span>Sinyal kembali, data tersinkron, lalu bandingkan target dengan capaian.</span></li>
+      </ol>
+
+      <h2>Mulai dari sini</h2>
+      <div class="pillars">
+        <button class="pillar" data-go="rencana" data-s="plan"><b>1. Tetapkan target</b><span>Menit belajar, modul dan skor kuis malam ini.</span></button>
+        <button class="pillar" data-go="modul"><b>2. Belajar luring</b><span>Video mikro, bacaan dan kuis tersimpan di perangkat.</span></button>
+        <button class="pillar" data-go="rencana" data-s="reflect"><b>3. Lihat capaian</b><span>Ringkasan target dibanding capaian setelah sinkron.</span></button>
+      </div>
+    </section>
+
+    <!-- MODUL & KUIS -->
+    <section id="v-modul" class="view">
+      <div class="row-head">
+        <h2>Modul dan kuis</h2>
+        <label class="sw small"><input type="checkbox" id="autoDl" checked><span>Unduh paket otomatis saat daring</span></label>
+      </div>
+      <p class="muted" id="modNote"></p>
+      <div class="cards" id="modList"></div>
+      <article class="reader" id="reader" hidden></article>
+
+      <div class="panel" id="mediaPanel">
+        <div class="row-head">
+          <h3>Paket luring</h3>
+          <div class="actions">
+            <button class="btn small primary" id="mediaAll">Unduh semua</button>
+            <button class="btn small" id="mediaClear">Hapus media</button>
+          </div>
+        </div>
+        <p class="pkg" id="pkgText">Ukuran paket: menghitung...</p>
+        <div class="bar"><i id="pkgBar" style="width:0%"></i></div>
+        <p class="muted small" id="mediaNote">Foto, video mikro, PDF, musik dan penampil PDF disimpan di perangkat ini sehingga tetap bisa dibuka saat sinyal hilang.</p>
+        <div class="bar thin"><i id="mediaBar" style="width:0%"></i></div>
+        <ul class="list" id="mediaList"></ul>
+      </div>
+    </section>
+
+    <!-- TUGAS -->
+    <section id="v-tugas" class="view">
+      <div class="task-head">
+        <div>
+          <h2 id="taskTitle">Tugas</h2>
+          <p class="muted" id="taskInfo"></p>
+        </div>
+        <div class="deadline"><small>Tenggat hari ini</small><strong id="countdown">--:--:--</strong></div>
+      </div>
+      <p id="taskInstr"></p>
+      <div class="editor">
+        <textarea id="draft" rows="12" placeholder="Mulai ketik rancangan Anda di sini. Draf tersimpan di perangkat setiap 5 detik, termasuk saat luring."></textarea>
+        <div class="editor-bar">
+          <span id="saveState" class="save">Belum ada draf</span>
+          <span id="wordCount" class="muted">0 kata</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="submitBtn">Kirim tugas</button>
+        <button class="btn" id="snapBtn">Simpan versi sekarang</button>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <h3>Riwayat versi draf</h3>
+          <ul class="list" id="versions"></ul>
+        </div>
+        <div class="panel">
+          <h3>Antrean sinkronisasi</h3>
+          <p class="muted small" id="syncMsg"></p>
+          <ul class="list" id="queue"></ul>
+          <button class="btn small" id="syncNow">Sinkronkan sekarang</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Kiriman saya yang diterima peladen</h3>
+        <ul class="list" id="serverLog"><li class="muted">Belum ada data.</li></ul>
+      </div>
+    </section>
+
+    <!-- TARGET & REFLEKSI (SRL) -->
+    <section id="v-rencana" class="view">
+      <h2>Siklus belajar mandiri</h2>
+      <div class="seg" id="srlTabs">
+        <button data-s="plan" class="on">1. Target (Forethought)</button>
+        <button data-s="monitor">2. Pantau (Performance)</button>
+        <button data-s="reflect">3. Capaian &amp; refleksi</button>
+      </div>
+
+      <div class="srl on" id="s-plan">
+        <p class="muted">Tetapkan target sesi belajar malam ini selagi daring. Target tersimpan di perangkat dan dibandingkan dengan capaian setelah sinkron.</p>
+        <form id="targetForm" class="panel tgt">
+          <label>Menit belajar<input id="tMin" type="number" min="5" max="600" step="5" inputmode="numeric"></label>
+          <label>Modul selesai<input id="tMods" type="number" min="1" max="20" inputmode="numeric"></label>
+          <label>Skor kuis (%)<input id="tScore" type="number" min="10" max="100" step="5" inputmode="numeric"></label>
+          <button class="btn primary" type="submit">Simpan target</button>
+          <p class="muted small" id="tMsg"></p>
+        </form>
+        <h3>Target lain (opsional)</h3>
+        <form id="goalForm" class="inline">
+          <input id="goalInput" maxlength="120" placeholder="Contoh: Selesaikan Modul 2 sebelum pukul 21.00">
+          <button class="btn primary" type="submit">Tambah</button>
+        </form>
+        <ul class="checks" id="goals"></ul>
+      </div>
+
+      <div class="srl" id="s-monitor">
+        <div class="two">
+          <div class="panel focus">
+            <h3>Sesi fokus</h3>
+            <div class="timer" id="timer">25:00</div>
+            <div class="actions">
+              <button class="btn primary" id="tStart">Mulai</button>
+              <button class="btn" id="tReset">Ulangi</button>
+            </div>
+            <label class="sw small"><input type="checkbox" id="musicOn"><span>Putar musik latar</span></label>
+            <div id="audioBox"></div>
+          </div>
+          <div class="panel">
+            <h3>Kemajuan malam ini</h3>
+            <div id="progress"></div>
+            <h3>Catatan sesi</h3>
+            <ul class="list" id="focusLog"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="srl" id="s-reflect">
+        <div class="panel">
+          <h3>Target dibanding capaian</h3>
+          <p class="muted small" id="sumNote">Ringkasan muncul setelah sinkron pertama.</p>
+          <div id="sumChart"></div>
+        </div>
+        <p class="muted">Pilih satu jawaban untuk tiap pernyataan (skala 1 sampai 4, tanpa pilihan netral).</p>
+        <form id="refForm">
+          <div id="likert"></div>
+          <label class="lbl" for="refText">Apa yang akan Anda ubah pada sesi belajar berikutnya?</label>
+          <textarea id="refText" rows="4" maxlength="800"></textarea>
+          <div class="actions"><button class="btn primary" type="submit">Simpan refleksi</button></div>
+          <p class="muted small" id="refMsg"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- KELAS (khusus dosen/tutor) -->
+    <section id="v-kelas" class="view">
+      <div class="row-head">
+        <h2>Jejak SRL kelas</h2>
+        <button class="btn small" id="kelasRefresh">Muat ulang</button>
+      </div>
+      <p class="muted" id="kelasNote">Ringkasan kemajuan, kuis dan kiriman tiap peserta. Data diperbarui saat peserta menyinkronkan perangkatnya.</p>
+      <div class="kpis" id="kelasKpis"></div>
+      <div class="scroll"><table class="credits" id="kelasTable"></table></div>
+      <div id="kelasDetail"></div>
+    </section>
+
+    <!-- AKUN -->
+    <section id="v-akun" class="view">
+      <h2>Akun</h2>
+      <div class="panel">
+        <h3 id="akunName">-</h3>
+        <p class="muted small" id="akunInfo"></p>
+        <div class="actions">
+          <button class="btn primary" id="switchBtn">Ganti pengguna</button>
+          <button class="btn" id="logoutBtn">Keluar dari perangkat ini</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Pengguna di perangkat ini</h3>
+        <p class="muted small">Beberapa orang bisa memakai satu perangkat secara bergantian, misalnya guru yang berbagi ponsel di sekolah. Data tiap orang tersimpan terpisah dan bisa dibuka saat luring dengan PIN masing-masing.</p>
+        <ul class="list" id="deviceUsers"></ul>
+      </div>
+      <div class="panel">
+        <h3>Hapus akun</h3>
+        <p class="muted small">Menghapus akun ini beserta kemajuan, jawaban kuis dan kirimannya di peladen. Masukkan PIN untuk memastikan.</p>
+        <form id="delForm" class="inline">
+          <input id="delPin" inputmode="numeric" type="password" maxlength="6" placeholder="PIN" autocomplete="off">
+          <button class="btn danger" type="submit">Hapus akun saya</button>
+        </form>
+        <p class="muted small" id="delMsg"></p>
+      </div>
+    </section>
+
+    <!-- BANTUAN -->
+    <section id="v-bantuan" class="view">
+      <h2>Bantuan</h2>
+      <details open><summary>Apa yang terjadi bila sinyal hilang?</summary>
+        <p>Modul, video mikro, PDF dan kuis yang sudah diunduh tetap bisa dibuka. Jawaban kuis dan ketikan tugas tersimpan di perangkat. Semuanya masuk antrean dan terkirim otomatis begitu koneksi kembali.</p></details>
+      <details><summary>Bagaimana kuis bisa diperiksa tanpa internet?</summary>
+        <p>Saat daring, aplikasi menyimpan soal beserta sidik (hash SHA-256) jawaban benar, bukan jawabannya. Saat Anda memilih jawaban, perangkat menghitung sidik pilihan Anda dan membandingkannya, sehingga umpan balik muncul seketika walau luring.</p></details>
+      <details><summary>Kenapa ada tombol Sinkronkan di atas?</summary>
+        <p>Sebagian peramban, terutama di iPhone, tidak menjalankan sinkronisasi latar belakang. Tombol ini mengirim antrean secara manual. Aplikasi juga mencoba sinkron sendiri setiap beberapa detik saat daring.</p></details>
+      <details><summary>Bagaimana mencoba mode luring di purwarupa ini?</summary>
+        <p>Nyalakan "Simulasi luring" di bagian atas. Aplikasi bersikap seperti perangkat tanpa internet. Matikan lagi untuk melihat sinkronisasi dan ringkasan capaian.</p></details>
+      <details><summary>Apa itu "Simulasi galat 504"?</summary>
+        <p>Peladen pura-pura tidak merespons, seperti LMS yang kelebihan beban. Data tetap aman di perangkat, dan aplikasi mencoba lagi secara berkala.</p></details>
+      <details><summary>Bagaimana akun dan multi-user bekerja?</summary>
+        <p>Setiap orang mendaftar dengan nama dan PIN 4 sampai 6 angka, tanpa akun Google. Target, jawaban kuis, draf dan kiriman tersimpan per orang. Dosen atau tutor mendaftar dengan kode khusus dan melihat jejak SRL seluruh peserta di menu Kelas. Beberapa orang bisa bergantian di satu perangkat, juga saat luring.</p></details>
+      <details><summary>Apakah aplikasi bisa dibuka dari nol saat luring?</summary>
+        <p>Belum. Aplikasi Apps Script perlu dibuka sekali saat daring. Setelah itu, selama halaman tetap terbuka, modul, media, kuis dan antrean tetap berjalan walau sinyal hilang. Arsitektur penuh dalam laporan (Service Worker dan Background Sync) memerlukan hosting di luar Apps Script.</p></details>
+
+      <h3>Tentang purwarupa</h3>
+      <p class="muted">Purwarupa versi alpha 2 ini menerjemahkan arsitektur tiga lapis dalam Laporan Akhir Penelitian Offline-First SRL 2026 (Universitas Terbuka) ke aplikasi web progresif (PWA) dengan Apps Script sebagai API sinkron: lapis presentasi (target, video mikro, kuis retrieval, refleksi), lapis runtime luring (IndexedDB untuk paket, jawaban dan antrean) dan lapis awan (gerbang sinkron dan dasbor jejak SRL). Semua data mata kuliah, soal dan angka di dalam aplikasi adalah contoh.</p>
+
+      <h3>Kredit media</h3>
+      <div class="scroll"><table class="credits" id="credits"></table></div>
+
+      <div class="actions">
+        <button class="btn danger" id="resetBtn">Atur ulang data saya</button>
+        <span class="muted small" id="resetMsg"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- MASUK / DAFTAR -->
+  <div class="gate" id="gate" hidden>
+    <div class="gate-box" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+      <h2 id="gateTitle">Masuk ke Ruang Belajar</h2>
+      <p class="muted small" id="gateNote">Tanpa akun Google. Cukup nama dan PIN 4 sampai 6 angka.</p>
+      <div class="seg" id="gateTabs">
+        <button data-g="login" class="on" type="button">Masuk</button>
+        <button data-g="register" type="button">Daftar</button>
+      </div>
+      <div id="gateDevice"></div>
+      <form id="gateForm" autocomplete="off">
+        <label class="lbl" for="gName">Nama</label>
+        <input id="gName" maxlength="40" placeholder="Contoh: Sari Wulandari" required>
+        <label class="lbl" for="gPin">PIN</label>
+        <input id="gPin" type="password" inputmode="numeric" maxlength="6" placeholder="4 sampai 6 angka" required>
+        <div id="gRegExtra" hidden>
+          <label class="lbl" for="gPin2">Ulangi PIN</label>
+          <input id="gPin2" type="password" inputmode="numeric" maxlength="6">
+          <label class="lbl" for="gRole">Peran</label>
+          <select id="gRole"><option value="mahasiswa">Mahasiswa</option><option value="dosen">Dosen / Tutor</option></select>
+          <div id="gCodeWrap" hidden>
+            <label class="lbl" for="gCode">Kode dosen/tutor</label>
+            <input id="gCode" maxlength="40">
+          </div>
+        </div>
+        <div class="actions"><button class="btn primary" type="submit" id="gSubmit">Masuk</button></div>
+        <p class="small" id="gMsg" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+(function () {
+  'use strict';
+
+  /* ================= Penghubung ke peladen ================= */
+  var CFG = window.RB_CONFIG || {};
+  var IS_GAS = CFG.mode === 'gas' && !!(window.google && google.script && google.script.run);
+  var API = CFG.api || '';
+
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (IS_GAS) {
+      return new Promise(function (resolve, reject) {
+        var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        r[fn].apply(r, args);
+      });
+    }
+    if (!API) return Promise.reject(new Error('Alamat API belum diatur'));
+    /* Badan text/plain agar tidak ada preflight CORS; Apps Script menjawab dengan JSON. */
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : null;
+    return fetch(API, {
+      method: 'POST', body: JSON.stringify({ fn: fn, args: args }),
+      redirect: 'follow', credentials: 'omit', signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Peladen menjawab ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || 'Galat peladen');
+      return j.result;
+    }).finally(function () { if (timer) clearTimeout(timer); });
+  }
+  function errMsg(e) { return String(e && e.message ? e.message : e || 'galat').replace(/^Error:\s*/, '').replace(/^Exception:\s*/, ''); }
+
+  /* ================= Penyimpanan lokal: IndexedDB (kv + media) ================= */
+  var Store = (function () {
+    var dbp = null;
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (res, rej) {
+        try {
+          var req = indexedDB.open('ruang-belajar-srl-alpha2', 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+            if (!db.objectStoreNames.contains('media')) db.createObjectStore('media');
+          };
+          req.onsuccess = function () { res(req.result); };
+          req.onerror = function () { rej(req.error); };
+        } catch (e) { rej(e); }
+      });
+      return dbp;
+    }
+    function ls(key, val, del) {
+      try {
+        if (del) { localStorage.removeItem('rbs2:' + key); return true; }
+        if (val === undefined) { var v = localStorage.getItem('rbs2:' + key); return v ? JSON.parse(v) : null; }
+        localStorage.setItem('rbs2:' + key, JSON.stringify(val)); return true;
+      } catch (e) { return null; }
+    }
+    function req(store, mode, fn) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction(store, mode), os = tx.objectStore(store), out;
+          var q = fn(os);
+          if (q) q.onsuccess = function () { out = q.result; };
+          tx.oncomplete = function () { res(out === undefined ? null : out); };
+          tx.onerror = function () { rej(tx.error); };
+          tx.onabort = function () { rej(tx.error); };
+        });
+      });
+    }
+    return {
+      kind: 'IndexedDB',
+      get: function (key) {
+        return req('kv', 'readonly', function (os) { return os.get(key); })
+          .catch(function () { Store.kind = 'localStorage'; return ls(key); });
+      },
+      set: function (key, val) {
+        return req('kv', 'readwrite', function (os) { os.put(val, key); })
+          .then(function () { return true; })
+          .catch(function () { Store.kind = 'localStorage'; return ls(key, val); });
+      },
+      del: function (key) {
+        return req('kv', 'readwrite', function (os) { os['delete'](key); })
+          .catch(function () { return ls(key, undefined, true); });
+      },
+      mPut: function (id, rec) { return req('media', 'readwrite', function (os) { os.put(rec, id); }); },
+      mDel: function (id) { return req('media', 'readwrite', function (os) { os['delete'](id); }); },
+      mClear: function () { return req('media', 'readwrite', function (os) { os.clear(); }); },
+      mAll: function () {
+        return open().then(function (db) {
+          return new Promise(function (res, rej) {
+            var out = [], tx = db.transaction('media', 'readonly');
+            var cur = tx.objectStore('media').openCursor();
+            cur.onsuccess = function () { var c = cur.result; if (c) { out.push({ id: c.key, rec: c.value }); c['continue'](); } };
+            tx.oncomplete = function () { res(out); };
+            tx.onerror = function () { rej(tx.error); };
+          });
+        }).catch(function () { return []; });
+      }
+    };
+  })();
+
+  /* ================= Keadaan aplikasi ================= */
+  var data = null;              // dari getAppData (dibagi semua pengguna di perangkat)
+  var MODS = {};                // isi modul tersimpan (dibagi)
+  var DEV = { users: [], active: null, autoDl: true, simOffline: false, simError: false };
+  var ME = null;                // entri pengguna aktif di DEV.users
+  var S = null;                 // keadaan milik pengguna aktif
+  function blankState() {
+    return {
+      read: {}, draft: { text: '', savedAt: null }, versions: [], queue: [], sent: [],
+      goals: [], focusLog: [], reflection: null, progDirty: true,
+      quiz: {}, quizSent: {}, target: { min: 60, mods: 3, score: 70, setAt: null }, lastSummary: null
+    };
+  }
+  var dirty = false, lastErr = '', retryAt = 0, syncing = false;
+  var URLS = {}, MMETA = {}, DL = {}, dlRunning = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function hhmmss(d) { return new Date(d).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+  function tgl(d) { return d ? new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-'; }
+  function mb(n) { if (!n) return '0 MB'; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
+  function words(t) { t = (t || '').trim(); return t ? t.split(/\s+/).length : 0; }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function uname(n) { return String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function persistDev() { return Store.set('device', DEV); }
+  function persist() { return S && ME ? Store.set('state:' + ME.id, S) : Promise.resolve(false); }
+  function markProgress() { if (S) { S.progDirty = true; persist(); } }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 3400);
+  }
+  function online() { return navigator.onLine && !DEV.simOffline; }
+  function serverOk() { return online() && !DEV.simError; }
+
+  function sha256hex(str) {
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    return Promise.reject(new Error('Peramban ini tidak mendukung pemeriksaan kuis luring.'));
+  }
+
+  /* ================= Media luring ================= */
+  function mediaItem(id) { return data ? data.mediaList.filter(function (m) { return m.id === id; })[0] : null; }
+  function mediaUrl(id, remote) { return URLS[id] || (online() ? remote : null); }
+
+  window.__imgFail = function (el) {
+    var d = document.createElement('div');
+    d.className = 'ph ' + (el.getAttribute('data-cls') || '');
+    d.textContent = el.alt;
+    el.replaceWith(d);
+  };
+  function img(key, cls) {
+    var m = data && data.media.images[key];
+    if (!m) return '<div class="ph ' + (cls || '') + '">Gambar</div>';
+    var src = IS_GAS || URLS['img:' + key] ? mediaUrl('img:' + key, m.url) : null;
+    if (!src) return '<div class="ph ' + (cls || '') + '">' + (IS_GAS ? 'Foto belum tersimpan untuk luring: ' : 'Foto: ') + esc(m.alt) + '</div>';
+    return '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(m.alt) + '" data-cls="' + esc(cls || '') + '" onerror="window.__imgFail(this)">';
+  }
+
+  function loadMediaStore() {
+    return Store.mAll().then(function (rows) {
+      rows.forEach(function (r) {
+        if (!r.rec || !r.rec.blob) return;
+        if (!URLS[r.id]) URLS[r.id] = URL.createObjectURL(r.rec.blob);
+        MMETA[r.id] = { size: r.rec.size, savedAt: r.rec.savedAt, type: r.rec.type };
+      });
+    });
+  }
+
+  function downloadMedia(item) {
+    if (URLS[item.id]) return Promise.resolve(true);
+    if (!online()) return Promise.resolve(false);
+    DL[item.id] = 0; renderMedia();
+    return fetch(item.url, { mode: 'cors', credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var total = Number(r.headers.get('content-length')) || item.size || 0;
+      if (!r.body || !r.body.getReader) return r.blob();
+      var reader = r.body.getReader(), chunks = [], got = 0, type = r.headers.get('content-type') || '';
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return new Blob(chunks, { type: type });
+          chunks.push(x.value); got += x.value.length;
+          if (total) { DL[item.id] = Math.min(0.99, got / total); renderMediaRow(item.id); }
+          if (!online()) { reader.cancel(); throw new Error('Koneksi terputus'); }
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function (blob) {
+      var rec = { blob: blob, size: blob.size, type: blob.type, savedAt: new Date().toISOString(), url: item.url };
+      return Store.mPut(item.id, rec).then(function () {
+        URLS[item.id] = URL.createObjectURL(blob);
+        MMETA[item.id] = { size: blob.size, savedAt: rec.savedAt, type: blob.type };
+        delete DL[item.id];
+        markProgress();
+        return true;
+      });
+    }).catch(function (e) {
+      DL[item.id] = 'err:' + errMsg(e);
+      return false;
+    }).then(function (ok) { renderMedia(); return ok; });
+  }
+
+  function downloadAllMedia(quiet) {
+    if (!data || dlRunning) return Promise.resolve();
+    if (!online()) { if (!quiet) toast('Sedang luring. Media diunduh saat daring.'); return Promise.resolve(); }
+    dlRunning = true;
+    var todo = data.mediaList.filter(function (m) { return !URLS[m.id]; });
+    return todo.reduce(function (p, m) {
+      return p.then(function () { return downloadMedia(m); });
+    }, Promise.resolve()).then(function () {
+      dlRunning = false;
+      var miss = data.mediaList.filter(function (m) { return !URLS[m.id]; }).length;
+      if (!quiet) toast(miss ? miss + ' media belum tersimpan. Coba lagi saat sinyal stabil.' : 'Semua media tersimpan untuk luring.');
+      if (todo.length) { renderModules(); renderHero(); renderAudio(); requestPersist(); }
+    });
+  }
+
+  function clearMedia() {
+    Object.keys(URLS).forEach(function (k) { URL.revokeObjectURL(URLS[k]); });
+    URLS = {}; MMETA = {}; DL = {};
+    return Store.mClear().then(function () { markProgress(); renderMedia(); renderModules(); renderHero(); renderAudio(); toast('Media luring dihapus dari perangkat ini.'); });
+  }
+
+  var persistAsked = false;
+  function requestPersist() {
+    if (persistAsked || !navigator.storage || !navigator.storage.persist) return;
+    persistAsked = true;
+    navigator.storage.persist().catch(function () {});
+  }
+
+  function renderMediaRow(id) {
+    var li = document.querySelector('[data-mrow="' + id + '"] .mstat');
+    if (li && typeof DL[id] === 'number') li.textContent = 'Mengunduh ' + Math.round(DL[id] * 100) + '%';
+  }
+
+  function renderMedia() {
+    if (!data) return;
+    var saved = 0, total = 0;
+    $('mediaList').innerHTML = data.mediaList.map(function (m) {
+      var meta = MMETA[m.id], st;
+      total += meta ? meta.size : m.size;
+      if (meta) { saved += meta.size; st = '<span class="mstat ok">Tersimpan ' + mb(meta.size) + '</span>'; }
+      else if (typeof DL[m.id] === 'number') st = '<span class="mstat">Mengunduh ' + Math.round(DL[m.id] * 100) + '%</span>';
+      else if (DL[m.id]) st = '<span class="mstat bad">Gagal (' + esc(DL[m.id].slice(4)) + ')</span> <button class="btn small" data-mdl="' + m.id + '">Coba lagi</button>';
+      else st = '<span class="mstat no">Belum, sekitar ' + mb(m.size) + '</span>' + (online() ? ' <button class="btn small" data-mdl="' + m.id + '">Unduh</button>' : '');
+      return '<li data-mrow="' + m.id + '"><span>' + esc(m.title) + ' <span class="meta">' + esc(m.kind) + '</span></span><span>' + st + '</span></li>';
+    }).join('');
+    $('mediaBar').style.width = (total ? Math.round(saved / total * 100) : 0) + '%';
+    var lim = data.packageLimit || 1e8;
+    $('pkgText').textContent = 'Ukuran paket luring: ' + mb(total) + ' dari batas ' + mb(lim) + ', tersimpan di perangkat ' + mb(saved) + '.';
+    $('pkgText').classList.toggle('over', total > lim);
+    $('pkgBar').style.width = Math.min(100, total / lim * 100).toFixed(1) + '%';
+    var n = Object.keys(MMETA).length;
+    var note = n + ' dari ' + data.mediaList.length + ' berkas tersimpan (' + mb(saved) + ').';
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (est) {
+        $('mediaNote').textContent = note + ' Ruang terpakai di perangkat ' + mb(est.usage || 0) + ' dari kuota ' + mb(est.quota || 0) + '.';
+      }).catch(function () { $('mediaNote').textContent = note; });
+    } else $('mediaNote').textContent = note;
+    $('mediaAll').disabled = !online() || n === data.mediaList.length;
+    renderKpis();
+  }
+
+  /* ---- Penampil PDF (pdf.js tersimpan di perangkat) ---- */
+  var pdfLibP = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfLibP) return pdfLibP;
+    var lib = mediaItem('pdfjs-lib'), wk = mediaItem('pdfjs-worker');
+    pdfLibP = downloadMedia(lib).then(function () { return downloadMedia(wk); }).then(function () {
+      if (!URLS['pdfjs-lib'] || !URLS['pdfjs-worker']) throw new Error('Penampil PDF belum tersimpan');
+      return new Promise(function (res, rej) {
+        var s = document.createElement('script');
+        s.src = URLS['pdfjs-lib'];
+        s.onload = function () {
+          if (!window.pdfjsLib) return rej(new Error('pdf.js tidak termuat'));
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = URLS['pdfjs-worker'];
+          res(window.pdfjsLib);
+        };
+        s.onerror = function () { rej(new Error('pdf.js tidak termuat')); };
+        document.head.appendChild(s);
+      });
+    });
+    pdfLibP.catch(function () { pdfLibP = null; });
+    return pdfLibP;
+  }
+
+  var PDF = { doc: null, page: 1 };
+  function mountPdf() {
+    var box = $('pdfBox'); if (!box) return;
+    var item = mediaItem('pdf');
+    box.innerHTML = '<p class="muted small">Menyiapkan PDF...</p>';
+    downloadMedia(item).then(function () {
+      if (!URLS.pdf) throw new Error('PDF belum tersimpan. Buka modul ini sekali saat daring.');
+      return loadPdfJs();
+    }).then(function (lib) {
+      return fetch(URLS.pdf).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+        return lib.getDocument({ data: new Uint8Array(buf) }).promise;
+      });
+    }).then(function (doc) {
+      PDF.doc = doc; PDF.page = 1; drawPdf();
+    }).catch(function (e) {
+      box.innerHTML = '<p class="muted small">' + esc(errMsg(e)) + '</p>' +
+        (URLS.pdf ? '<p><button class="btn small" data-pdfopen="1">Buka PDF di tab baru</button></p>' : '');
+    });
+  }
+  function drawPdf() {
+    var box = $('pdfBox'); if (!box || !PDF.doc) return;
+    var n = PDF.doc.numPages;
+    PDF.doc.getPage(PDF.page).then(function (pg) {
+      var w = Math.max(280, box.clientWidth - 24);
+      var vp1 = pg.getViewport({ scale: 1 });
+      var scale = Math.min(2, w / vp1.width);
+      var ratio = window.devicePixelRatio || 1;
+      var vp = pg.getViewport({ scale: scale * ratio });
+      var c = document.createElement('canvas');
+      c.width = vp.width; c.height = vp.height; c.style.width = Math.round(vp.width / ratio) + 'px';
+      box.innerHTML = '';
+      box.appendChild(c);
+      return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }).then(function () {
+      $('pdfNav').innerHTML = '<button class="btn small" data-pdfgo="-1"' + (PDF.page <= 1 ? ' disabled' : '') + '>Sebelumnya</button>' +
+        '<span class="small">Halaman ' + PDF.page + ' dari ' + n + '</span>' +
+        '<button class="btn small" data-pdfgo="1"' + (PDF.page >= n ? ' disabled' : '') + '>Berikutnya</button>' +
+        '<button class="btn small" data-pdfopen="1">Buka di tab baru</button>';
+    }).catch(function (e) { box.innerHTML = '<p class="muted small">Gagal menampilkan halaman: ' + esc(errMsg(e)) + '</p>'; });
+  }
+
+  /* ================= Status koneksi & fase ================= */
+  function renderConn() {
+    var p = $('connPill');
+    if (!online()) { p.className = 'pill offline'; p.textContent = 'Luring'; }
+    else if (DEV.simError) { p.className = 'pill error'; p.textContent = 'Peladen galat 504'; }
+    else { p.className = 'pill online'; p.textContent = 'Daring'; }
+    var recent = S && S.lastSummary && Date.now() - new Date(S.lastSummary.at).getTime() < 30 * 60000;
+    var act = recent && (S.lastSummary.actual.min + S.lastSummary.actual.mods + S.lastSummary.actual.quizDone) > 0;
+    var phase = !online() ? 'perf' : (S && (S.queue.length || act) ? 'refl' : 'fore');
+    Array.prototype.forEach.call(document.querySelectorAll('#phases li'), function (li) {
+      li.classList.toggle('now', li.getAttribute('data-p') === phase);
+    });
+    var hs = $('hdrSync'), n = S ? S.queue.length : 0;
+    hs.textContent = syncing ? 'Menyinkronkan...' : (n ? 'Sinkronkan (' + n + ')' : 'Sinkronkan');
+    hs.classList.toggle('has', n > 0); hs.disabled = syncing;
+    renderKpis();
+  }
+
+  function renderKpis() {
+    if (!data) return;
+    var mods = Object.keys(MODS).length, med = Object.keys(MMETA).length;
+    var qs = quizStats();
+    $('kpis').innerHTML = [
+      [mods + '/' + data.modules.length, 'modul siap luring'],
+      [med + '/' + data.mediaList.length, 'media siap luring'],
+      [qs.correct + '/' + qs.done, 'kuis benar'],
+      [String(S ? S.queue.length : 0), 'menunggu sinkron']
+    ].map(function (k) { return '<div class="kpi"><b>' + esc(k[0]) + '</b><span>' + esc(k[1]) + '</span></div>'; }).join('');
+  }
+
+  function renderHero() { if (data) $('heroImg').innerHTML = img('jalanSekolah', 'tall'); }
+
+  /* ================= Pilar 1: Modul ================= */
+  function renderModules() {
+    if (!data || !S) return;
+    var off = !online();
+    $('modNote').textContent = off
+      ? 'Anda sedang luring. Modul bertanda "Siap luring" beserta video, PDF dan kuisnya tetap bisa dibuka.'
+      : (DEV.autoDl ? 'Daring: modul, video mikro dan kuis diunduh otomatis ke perangkat untuk belajar malam nanti.' : 'Daring: tekan "Simpan untuk luring" pada modul yang ingin dibawa.');
+    $('modList').innerHTML = data.modules.map(function (m) {
+      var ok = !!MODS[m.id];
+      var mediaOk = m.media === 'video' ? !!URLS['vid:' + m.video] : m.media === 'pdf' ? !!(URLS.pdf && URLS['pdfjs-worker']) : !!URLS['img:' + m.image];
+      var qm = quizStats(m.id);
+      var canOpen = ok || !off;
+      return '<div class="card"><div class="thumb">' + img(m.image) + '</div><div class="body">' +
+        '<div class="tags"><span class="tag">Modul ' + m.no + '</span><span class="tag">' + (m.media === 'video' ? 'video mikro' : esc(m.media)) + '</span><span class="tag time">Estimasi ' + m.minutes + ' menit</span>' +
+        (ok ? '<span class="tag ok">Teks siap luring</span>' : '<span class="tag no">Perlu daring</span>') +
+        (mediaOk ? '<span class="tag ok">Media siap luring</span>' : '<span class="tag no">Media belum tersimpan</span>') +
+        (S.read[m.id] ? '<span class="tag ok">Selesai</span>' : '') +
+        (m.quizCount ? (qm.done ? '<span class="tag ' + (qm.done === m.quizCount ? 'ok' : '') + '">Kuis ' + qm.correct + '/' + m.quizCount + ' benar</span>' : '<span class="tag">Kuis ' + m.quizCount + ' soal</span>') : '') + '</div>' +
+        '<h3>' + esc(m.title) + '</h3><p class="muted small">' + esc(m.summary) + '</p>' +
+        '<div class="actions"><button class="btn small primary" data-open="' + m.id + '"' + (canOpen ? '' : ' disabled') + '>Buka</button>' +
+        (ok && mediaOk ? '' : '<button class="btn small" data-save="' + m.id + '"' + (off ? ' disabled' : '') + '>Simpan untuk luring</button>') +
+        '</div></div></div>';
+    }).join('');
+  }
+
+  function mediaForModule(m) {
+    if (!data) return [];
+    var ids = ['img:' + m.image];
+    if (m.media === 'video' && m.video) ids.push('vid:' + m.video);
+    if (m.media === 'pdf') ids.push('pdf', 'pdfjs-lib', 'pdfjs-worker');
+    return ids.map(mediaItem).filter(Boolean);
+  }
+
+  function saveModule(id, quiet) {
+    if (!online()) return Promise.resolve(false);
+    var meta = data.modules.filter(function (x) { return x.id === id; })[0];
+    var textP = MODS[id] ? Promise.resolve(MODS[id]) :
+      (DEV.simError ? Promise.reject(new Error('504')) : call('getModule', id).then(function (m) { MODS[id] = m; Store.set('modcache', MODS); return m; }));
+    return textP.then(function (m) {
+      return mediaForModule(meta).reduce(function (p, it) { return p.then(function () { return downloadMedia(it); }); }, Promise.resolve()).then(function () {
+        renderModules(); renderKpis();
+        if (!quiet) toast('Modul ' + m.no + ' dan medianya tersimpan di perangkat.');
+        return true;
+      });
+    }).catch(function () { if (!quiet) toast(DEV.simError ? 'Peladen tidak merespons (simulasi 504). Coba lagi nanti.' : 'Gagal mengunduh modul.'); return false; });
+  }
+
+  function autoDownload() {
+    if (!DEV.autoDl || !online() || !data) return;
+    var p = Promise.resolve();
+    if (!DEV.simError) {
+      p = data.modules.reduce(function (pp, m) {
+        return pp.then(function () {
+          if (MODS[m.id]) return true;
+          return call('getModule', m.id).then(function (x) { MODS[m.id] = x; return Store.set('modcache', MODS); }).catch(function () {});
+        });
+      }, Promise.resolve());
+    }
+    p.then(function () { renderModules(); renderKpis(); return downloadAllMedia(true); });
+  }
+
+  function openModule(id) {
+    var get = MODS[id] ? Promise.resolve(MODS[id]) :
+      (serverOk() ? call('getModule', id) : Promise.reject(new Error('luring')));
+    get.then(function (m) {
+      var md = data.media, media = '';
+      var needNet = '<p class="muted small">Media ini belum tersimpan di perangkat. Buka saat daring atau tekan "Unduh semua" di panel Media untuk luring.</p>';
+      if (m.media === 'video') {
+        var vk = 'vid:' + m.video, vm = md.videos[m.video];
+        var vsrc = mediaUrl(vk, vm.url);
+        media = vsrc
+          ? '<div class="media"><video controls playsinline preload="metadata" src="' + esc(vsrc) + '"></video></div><div class="cap">Video mikro: ' + esc(vm.title) + '. ' + esc(vm.credit) + ', ' + esc(vm.license) + '. ' + (URLS[vk] ? 'Diputar dari simpanan perangkat.' : 'Diputar dari internet.') + '</div>'
+          : '<div class="media"><div class="ph tall">Video: ' + esc(vm.title) + '</div></div>' + needNet;
+      } else if (m.media === 'pdf') {
+        media = (URLS.pdf || online())
+          ? '<div class="media"><div class="pdfbox" id="pdfBox"></div><div class="pdfnav" id="pdfNav"></div></div><div class="cap">' + esc(md.pdf.title) + '. ' + esc(md.pdf.credit) + ', ' + esc(md.pdf.license) + '. Ditampilkan dengan ' + esc(md.pdfjs.title) + '.</div>'
+          : '<div class="media"><div class="ph tall">PDF: ' + esc(md.pdf.title) + '</div></div>' + needNet;
+      } else {
+        media = '<div class="media">' + img(m.image, 'tall') + '</div>';
+      }
+      var r = $('reader');
+      r.hidden = false;
+      CUR = m;
+      r.innerHTML = '<div class="tags"><span class="tag">Modul ' + m.no + '</span><span class="tag time">Estimasi ' + m.minutes + ' menit</span>' + (MODS[id] ? '<span class="tag ok">Dibaca dari simpanan perangkat</span>' : '<span class="tag">Dibaca dari peladen</span>') + '</div>' +
+        '<h2>' + esc(m.title) + '</h2>' + media +
+        m.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+        '<div class="actions"><button class="btn primary" data-done="' + m.id + '">' + (S.read[m.id] ? 'Sudah selesai' : 'Tandai modul selesai') + '</button><button class="btn" data-close="1">Tutup</button></div>' +
+        '<section class="quiz" id="quizBox"></section>';
+      renderQuiz();
+      if (m.media === 'pdf' && $('pdfBox')) mountPdf();
+      r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }).catch(function () { toast('Modul belum tersimpan di perangkat. Buka saat daring.'); });
+  }
+
+  /* ================= Kuis retrieval dengan kunci bersidik ================= */
+  var CUR = null;
+  function quizStats(mid) {
+    var done = 0, correct = 0;
+    if (!S) return { done: 0, correct: 0 };
+    Object.keys(S.quiz).forEach(function (qid) {
+      if (mid && qid.indexOf(mid + 'q') !== 0) return;
+      done++; if (S.quiz[qid].ok) correct++;
+    });
+    return { done: done, correct: correct };
+  }
+  function renderQuiz() {
+    var box = $('quizBox'); if (!box || !CUR) return;
+    var qz = CUR.quiz || [];
+    if (!qz.length) { box.innerHTML = ''; return; }
+    var st = quizStats(CUR.id);
+    box.innerHTML = '<div class="qsum"><h3>Kuis singkat (' + qz.length + ' soal)</h3><span class="small">' +
+      (st.done ? st.correct + ' dari ' + st.done + ' benar' : 'Jawaban diperiksa di perangkat, juga saat luring') + '</span></div>' +
+      qz.map(function (q, i) {
+        var a = S.quiz[q.id];
+        return '<div class="qitem" data-qid="' + esc(q.id) + '"><p class="qq">' + (i + 1) + '. ' + esc(q.q) + '</p><div class="qopts">' +
+          q.o.map(function (o, j) {
+            var cls = a ? (a.pick === j ? (a.ok ? 'right' : 'wrong') : (a.right === j ? 'right' : '')) : '';
+            return '<button type="button" class="' + cls + '" data-qa="' + esc(q.id) + '|' + j + '"' + (a ? ' disabled' : '') + '>' + String.fromCharCode(65 + j) + '. ' + esc(o) + '</button>';
+          }).join('') + '</div>' +
+          (a ? '<p class="qfb ' + (a.ok ? 'ok' : 'no') + '">' + (a.ok ? 'Benar.' : 'Belum tepat. Jawaban yang benar ditandai hijau.') + ' ' + esc(q.why) +
+            '<small>Diperiksa di perangkat dalam ' + (a.ms < 1 ? '<1' : Math.round(a.ms)) + ' ms' + (a.offline ? ', saat luring' : '') + '. Tersimpan ' + hhmmss(a.at) + '.</small></p>' : '') +
+          '</div>';
+      }).join('') +
+      (st.done ? '<div class="actions"><button class="btn small" data-qreset="' + esc(CUR.id) + '">Ulangi kuis modul ini</button></div>' : '');
+  }
+  function answerQuiz(qid, pick) {
+    if (!CUR || !S || S.quiz[qid]) return;
+    var q = (CUR.quiz || []).filter(function (x) { return x.id === qid; })[0]; if (!q) return;
+    var t0 = performance.now(), salt = data.quizSalt;
+    Promise.all(q.o.map(function (o, j) { return sha256hex(salt + ':' + qid + ':' + j); })).then(function (hs) {
+      var right = hs.indexOf(q.k);
+      S.quiz[qid] = { pick: pick, ok: hs[pick] === q.k, right: right, ms: performance.now() - t0, at: new Date().toISOString(), offline: !online() };
+      markProgress(); renderQuiz(); renderModules(); renderKpis(); renderProgress();
+      var mid = CUR.id, qz = CUR.quiz, st = quizStats(mid);
+      if (st.done === qz.length && !S.quizSent[mid]) {
+        S.quizSent[mid] = true;
+        var lines = qz.map(function (x, i) { var a = S.quiz[x.id]; return (i + 1) + '. ' + (a.ok ? 'benar' : 'salah') + ' (pilihan ' + String.fromCharCode(65 + a.pick) + ')'; });
+        enqueue('kuis', 'Kuis Modul ' + CUR.no + ': ' + st.correct + '/' + qz.length + ' benar', lines.join('; '));
+        toast(serverOk() ? 'Hasil kuis dikirim.' : 'Hasil kuis tersimpan dan masuk antrean sinkron.');
+      }
+    }).catch(function (e) { toast(errMsg(e)); });
+  }
+
+  /* ================= Pilar 2: Anti-Panic Draft Engine ================= */
+  function setSaveState(txt, cls) { var s = $('saveState'); s.textContent = txt; s.className = 'save ' + (cls || ''); }
+
+  function autosave(force) {
+    if (!S || (!dirty && !force)) return;
+    var text = $('draft').value;
+    S.draft = { text: text, savedAt: new Date().toISOString() };
+    var last = S.versions[0];
+    if (force || !last || last.text !== text) {
+      S.versions.unshift({ at: S.draft.savedAt, text: text, words: words(text) });
+      S.versions = S.versions.slice(0, 6);
+    }
+    dirty = false; S.progDirty = true;
+    persist().then(function () {
+      setSaveState('Tersimpan di perangkat (' + Store.kind + ') pukul ' + hhmmss(S.draft.savedAt), 'ok');
+      renderVersions(); renderKpis();
+    });
+  }
+
+  function renderVersions() {
+    if (!S) return;
+    $('versions').innerHTML = S.versions.length ? S.versions.map(function (v, i) {
+      return '<li><span>' + hhmmss(v.at) + ' <span class="meta">' + v.words + ' kata</span></span>' +
+        (i === 0 ? '<span class="st ok">Terbaru</span>' : '<button class="btn small" data-restore="' + i + '">Pulihkan</button>') + '</li>';
+    }).join('') : '<li class="muted">Versi muncul setelah Anda mulai mengetik.</li>';
+  }
+
+  function updateCount() {
+    if (!data) return;
+    var w = words($('draft').value);
+    $('wordCount').textContent = w + ' kata (minimal ' + data.task.minWords + ')';
+  }
+
+  function countdown() {
+    if (!data) return;
+    var now = new Date(), d = new Date();
+    d.setHours(data.task.deadlineHour, data.task.deadlineMinute, 0, 0);
+    var ms = Math.max(0, d - now), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
+    $('countdown').textContent = [h, m, s].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
+  }
+
+  /* ================= Pilar 3: Antrean & sinkronisasi latar ================= */
+  function progressSnapshot() {
+    var rv = S.reflection;
+    return {
+      read: S.read,
+      goalsTotal: S.goals.length,
+      goalsDone: S.goals.filter(function (g) { return g.done; }).length,
+      focusMin: S.focusLog.reduce(function (a, f) { return a + f.minutes; }, 0),
+      draftWords: words(S.draft.text),
+      reflectAvg: rv ? +((rv.q0 + rv.q1 + rv.q2) / 3).toFixed(2) : null,
+      mediaSaved: Object.keys(MMETA).length,
+      quizDone: quizStats().done,
+      quizCorrect: quizStats().correct,
+      targetMin: S.target.min, targetMods: S.target.mods, targetScore: S.target.score
+    };
+  }
+
+  function studyMinutes() {
+    var mins = S.focusLog.reduce(function (a, f) { return a + f.minutes; }, 0);
+    data.modules.forEach(function (m) { if (S.read[m.id]) mins += m.minutes; });
+    return mins;
+  }
+  function summaryNow() {
+    var qs = quizStats(), done = data.modules.filter(function (m) { return S.read[m.id]; }).length;
+    return {
+      at: new Date().toISOString(),
+      target: { min: S.target.min, mods: S.target.mods, score: S.target.score },
+      actual: { min: studyMinutes(), mods: done, score: qs.done ? Math.round(qs.correct / qs.done * 100) : 0, quizDone: qs.done }
+    };
+  }
+  function renderSummary() {
+    if (!S || !data) return;
+    var s = S.lastSummary;
+    if (!s) { $('sumNote').textContent = 'Ringkasan muncul setelah sinkron pertama. Tetapkan target, belajar, lalu sinkronkan.'; $('sumChart').innerHTML = ''; return; }
+    $('sumNote').textContent = 'Dihitung saat sinkron terakhir pukul ' + hhmmss(s.at) + '. Menit belajar = sesi fokus + estimasi waktu modul yang selesai.';
+    var rows = [
+      ['Menit belajar', s.target.min, s.actual.min, ' mnt'],
+      ['Modul selesai', s.target.mods, s.actual.mods, ''],
+      ['Skor kuis', s.target.score, s.actual.score, '%']
+    ];
+    $('sumChart').innerHTML = '<div class="legend"><span><i style="background:#7a8f97"></i>Target</span><span><i style="background:var(--pink)"></i>Capaian</span><span><i style="background:var(--ok)"></i>Target tercapai</span></div><div class="chart">' +
+      rows.map(function (r) {
+        var max = Math.max(r[1], r[2], 1), met = r[2] >= r[1] && r[1] > 0;
+        return '<div class="crow"><b>' + esc(r[0]) + (met ? ' (tercapai)' : '') + '</b><div class="cbars">' +
+          '<div class="cbar t"><span>Target</span><div class="tr"><i style="width:' + Math.round(r[1] / max * 100) + '%"></i></div><span>' + r[1] + r[3] + '</span></div>' +
+          '<div class="cbar a' + (met ? ' met' : '') + '"><span>Capaian</span><div class="tr"><i style="width:' + Math.round(r[2] / max * 100) + '%"></i></div><span>' + r[2] + r[3] + '</span></div>' +
+          '</div></div>';
+      }).join('') + '</div>' +
+      (s.actual.quizDone ? '' : '<p class="muted small">Belum ada kuis yang dikerjakan, jadi skor kuis masih 0%.</p>');
+  }
+  function renderTarget() {
+    if (!S) return;
+    $('tMin').value = S.target.min; $('tMods').value = S.target.mods; $('tScore').value = S.target.score;
+    $('tMsg').textContent = S.target.setAt ? 'Target disimpan ' + tgl(S.target.setAt) + '.' : 'Isi target lalu tekan Simpan target.';
+  }
+
+  function enqueue(type, title, text) {
+    S.queue.push({ id: uid(), type: type, title: title, payload: { text: text }, clientTime: new Date().toISOString() });
+    S.progDirty = true;
+    persist(); renderQueue(); renderConn();
+    flush();
+  }
+
+  function flush() {
+    if (!S || !ME || syncing || (!S.queue.length && !S.progDirty)) return;
+    if (!online()) { if (S.queue.length) { lastErr = 'Luring: antrean disimpan di perangkat dan akan terkirim otomatis.'; renderQueue(); } return; }
+    if (Date.now() < retryAt) return;
+    if (ME.needLogin) { lastErr = 'Sesi berakhir. Masuk lagi dengan PIN untuk mengirim antrean.'; renderQueue(); return; }
+    if (DEV.simError) {
+      if (S.queue.length) { lastErr = 'Galat 504 (simulasi): peladen tidak merespons. Data tetap aman, aplikasi mencoba lagi tiap 10 detik.'; renderQueue(); }
+      retryAt = Date.now() + 10000; return;
+    }
+    syncing = true; if (S.queue.length) { lastErr = 'Mengirim...'; renderQueue(); }
+    var who = ME, st = S, batch = S.queue.slice();
+    call('syncItems', who.token, batch, progressSnapshot()).then(function (res) {
+      var ids = res.ids || [];
+      st.queue = st.queue.filter(function (q) { return ids.indexOf(q.id) < 0; });
+      batch.forEach(function (b) { if (ids.indexOf(b.id) >= 0) st.sent.unshift({ id: b.id, type: b.type, title: b.title, receivedAt: res.receivedAt }); });
+      st.sent = st.sent.slice(0, 15);
+      st.progDirty = false;
+      if (data) { var sv = S; S = st; st.lastSummary = summaryNow(); S = sv; }
+      if (who === ME) {
+        renderSummary();
+        if (ids.length) { lastErr = 'Sinkron berhasil pukul ' + hhmmss(res.receivedAt) + '.'; toast(ids.length + ' item terkirim ke peladen.'); loadServerLog(); }
+        who.lastSync = res.receivedAt; persistDev();
+      }
+      return Store.set('state:' + who.id, st);
+    }).catch(function (e) {
+      if (/SESI_HABIS/.test(errMsg(e))) {
+        who.needLogin = true; persistDev();
+        lastErr = 'Sesi berakhir. Masuk lagi dengan PIN untuk mengirim antrean.';
+        if (who === ME) showGate('login', who.name, 'Sesi Anda berakhir. Masukkan PIN untuk melanjutkan sinkronisasi. Data di perangkat tetap aman.');
+      } else {
+        lastErr = 'Gagal mengirim: ' + errMsg(e) + '. Mencoba lagi otomatis.';
+        retryAt = Date.now() + 10000;
+      }
+    }).then(function () { syncing = false; renderQueue(); renderConn(); });
+    renderConn();
+  }
+
+  function renderQueue() {
+    if (!S) return;
+    $('syncMsg').textContent = lastErr || (S.queue.length ? '' : 'Tidak ada yang menunggu.');
+    var rows = S.queue.map(function (q) {
+      return '<li><span>' + esc(q.title) + ' <span class="meta">' + esc(q.type) + ', dibuat ' + hhmmss(q.clientTime) + '</span></span><span class="st wait">Menunggu</span></li>';
+    }).concat(S.sent.slice(0, 5).map(function (q) {
+      return '<li><span>' + esc(q.title) + ' <span class="meta">' + esc(q.type) + '</span></span><span class="st ok">Terkirim ' + hhmmss(q.receivedAt).slice(0, 5) + '</span></li>';
+    }));
+    $('queue').innerHTML = rows.join('') || '<li class="muted">Kosong.</li>';
+  }
+
+  function loadServerLog() {
+    if (!ME || ME.needLogin || !serverOk()) return;
+    call('getMyLog', ME.token).then(function (log) {
+      $('serverLog').innerHTML = log.length ? log.slice(0, 8).map(function (l) {
+        return '<li><span>' + esc(l.title) + ' <span class="meta">' + esc(l.type) + (l.words ? ', ' + l.words + ' kata' : '') + '</span></span><span class="meta">diterima ' + tgl(l.receivedAt) + '</span></li>';
+      }).join('') : '<li class="muted">Belum ada kiriman.</li>';
+    }).catch(function () {});
+  }
+
+  /* ================= Lapisan pedagogis: SRL ================= */
+  function renderGoals() {
+    if (!S) return;
+    $('goals').innerHTML = S.goals.length ? S.goals.map(function (g, i) {
+      return '<li class="' + (g.done ? 'done' : '') + '"><input type="checkbox" data-goal="' + i + '"' + (g.done ? ' checked' : '') + ' aria-label="Tandai selesai"><span>' + esc(g.text) + '</span><button data-delgoal="' + i + '" aria-label="Hapus target">Hapus</button></li>';
+    }).join('') : '<li class="muted">Belum ada target. Tambahkan satu atau dua yang realistis.</li>';
+    renderProgress();
+  }
+
+  function renderProgress() {
+    if (!data || !S) return;
+    var read = Object.keys(S.read).length, tot = data.modules.length;
+    var gd = S.goals.filter(function (g) { return g.done; }).length;
+    var mins = S.focusLog.reduce(function (a, f) { return a + f.minutes; }, 0);
+    var w = Math.min(100, Math.round(words(S.draft.text) / data.task.minWords * 100));
+    var sm = studyMinutes(), qs = quizStats(), sc = qs.done ? Math.round(qs.correct / qs.done * 100) : 0, tg = S.target;
+    var rows = [
+      ['Menit belajar', sm + ' dari target ' + tg.min, tg.min ? Math.min(100, sm / tg.min * 100) : 0],
+      ['Modul selesai', read + ' dari target ' + tg.mods + ' (total ' + tot + ')', tg.mods ? Math.min(100, read / tg.mods * 100) : 0],
+      ['Skor kuis', sc + '% dari target ' + tg.score + '% (' + qs.done + ' soal dijawab)', tg.score ? Math.min(100, sc / tg.score * 100) : 0],
+      ['Target lain tercapai', gd + ' dari ' + S.goals.length, S.goals.length ? gd / S.goals.length * 100 : 0],
+      ['Draf tugas', w + '% dari minimal kata', w]
+    ];
+    $('progress').innerHTML = rows.map(function (r) {
+      return '<div class="prow">' + esc(r[0]) + ': <b>' + esc(r[1]) + '</b></div><div class="bar"><i style="width:' + Math.round(r[2]) + '%"></i></div>';
+    }).join('');
+    $('focusLog').innerHTML = S.focusLog.length ? S.focusLog.slice(0, 5).map(function (f) {
+      return '<li><span>Sesi fokus ' + f.minutes + ' menit</span><span class="meta">' + hhmmss(f.at).slice(0, 5) + '</span></li>';
+    }).join('') : '<li class="muted">Belum ada sesi.</li>';
+  }
+
+  var FOCUS_SEC = 25 * 60, left = FOCUS_SEC, tick = null, startedAt = null;
+  function drawTimer() { $('timer').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); }
+  function stopTimer(log) {
+    clearInterval(tick); tick = null; $('tStart').textContent = 'Mulai';
+    var a = $('bgm'); if (a) a.pause();
+    if (log && startedAt && S) {
+      var mins = Math.max(1, Math.round((FOCUS_SEC - left) / 60));
+      S.focusLog.unshift({ at: new Date().toISOString(), minutes: mins }); markProgress(); renderProgress();
+    }
+  }
+
+  function renderAudio() {
+    if (!data) return;
+    var src = mediaUrl('music', data.media.music.url);
+    var was = $('bgm'), playing = was && !was.paused;
+    if (was) was.pause();
+    $('audioBox').innerHTML = src
+      ? '<audio id="bgm" loop preload="none" src="' + esc(src) + '"></audio><p class="muted small">Musik: ' + esc(data.media.music.title) + ', ' + esc(data.media.music.license) + '. ' + (URLS.music ? 'Diputar dari simpanan perangkat.' : 'Diputar dari internet.') + '</p>'
+      : '<p class="muted small">Musik latar belum tersimpan di perangkat. Unduh lewat panel Media untuk luring saat daring.</p>';
+    if (playing && $('bgm')) $('bgm').play().catch(function () {});
+  }
+
+  var LIKERT = [
+    'Saya menetapkan target yang jelas sebelum mulai belajar malam ini.',
+    'Umpan balik kuis membantu saya memantau pemahaman walau sedang luring.',
+    'Setelah melihat capaian, saya tahu apa yang perlu diperbaiki pada sesi berikutnya.'
+  ];
+  var SCALE = ['Sangat tidak setuju', 'Tidak setuju', 'Setuju', 'Sangat setuju'];
+  function renderLikert() {
+    if (!S) return;
+    var prev = S.reflection || {};
+    $('likert').innerHTML = LIKERT.map(function (q, i) {
+      return '<div class="lik"><p>' + (i + 1) + '. ' + esc(q) + '</p><div class="opts">' + SCALE.map(function (s, j) {
+        var v = j + 1;
+        return '<label><input type="radio" name="q' + i + '" value="' + v + '"' + (prev['q' + i] == v ? ' checked' : '') + '>' + v + '<span>' + esc(s) + '</span></label>';
+      }).join('') + '</div></div>';
+    }).join('');
+    $('refText').value = prev.text || '';
+  }
+
+  /* ================= Bantuan: kredit ================= */
+  function renderCredits() {
+    if (!data) return;
+    var md = data.media, rows = [];
+    Object.keys(md.images).forEach(function (k) { var m = md.images[k]; rows.push(['Gambar', m.alt, m.credit, m.license, m.source]); });
+    Object.keys(md.videos).forEach(function (k) { var v = md.videos[k]; rows.push(['Video mikro', v.title, v.credit, v.license, v.source]); });
+    rows.push(['PDF', md.pdf.title, md.pdf.credit, md.pdf.license, md.pdf.source]);
+    rows.push(['Musik', md.music.title, md.music.credit, md.music.license, md.music.source]);
+    rows.push(['Penampil PDF', md.pdfjs.title, md.pdfjs.credit, md.pdfjs.license, md.pdfjs.source]);
+    $('credits').innerHTML = '<thead><tr><th>Jenis</th><th>Judul</th><th>Pembuat</th><th>Lisensi</th><th>Sumber</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td><a href="' + esc(r[4]) + '" target="_blank" rel="noopener">Buka</a></td></tr>';
+      }).join('') + '</tbody>';
+  }
+
+  /* ================= Multi-user: masuk, daftar, ganti pengguna ================= */
+  function localHash(salt, pin) {
+    var str = 'rbsa:' + salt + ':' + pin;
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var h = 0; for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; }
+    return Promise.resolve('x' + h);
+  }
+
+  var gateMode = 'login';
+  function showGate(mode, name, note) {
+    autosave(false);
+    setGateMode(mode || 'login');
+    $('gName').value = name || '';
+    $('gPin').value = ''; $('gPin2').value = ''; $('gMsg').textContent = '';
+    $('gateNote').textContent = note || 'Tanpa akun Google. Cukup nama dan PIN 4 sampai 6 angka.';
+    var dev = DEV.users;
+    $('gateDevice').innerHTML = dev.length
+      ? '<p class="small muted">Pengguna di perangkat ini:</p><div class="devusers">' + dev.map(function (u) {
+          return '<button type="button" data-pick="' + esc(u.id) + '" class="' + (ME && ME.id === u.id ? 'on' : '') + '">' + esc(u.name) + '</button>';
+        }).join('') + '</div>'
+      : '';
+    $('gate').hidden = false;
+    setTimeout(function () { (name ? $('gPin') : $('gName')).focus(); }, 50);
+  }
+  function hideGate() { $('gate').hidden = true; }
+  function setGateMode(m) {
+    gateMode = m;
+    Array.prototype.forEach.call(document.querySelectorAll('#gateTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-g') === m); });
+    $('gRegExtra').hidden = m !== 'register';
+    $('gSubmit').textContent = m === 'register' ? 'Daftar dan masuk' : 'Masuk';
+    $('gateTitle').textContent = m === 'register' ? 'Daftar pengguna baru' : 'Masuk ke Ruang Belajar';
+  }
+
+  function onSession(res, pin) {
+    return localHash(res.user.id, pin).then(function (ph) {
+      var u = DEV.users.filter(function (x) { return x.id === res.user.id; })[0];
+      if (!u) { u = { id: res.user.id }; DEV.users.push(u); }
+      u.name = res.user.name; u.role = res.user.role; u.token = res.token; u.ph = ph;
+      u.lastAt = new Date().toISOString(); u.needLogin = false;
+      DEV.active = u.id;
+      return persistDev().then(function () { return activate(u, res.progress); });
+    });
+  }
+
+  function activate(u, serverProgress) {
+    return Store.get('state:' + u.id).then(function (saved) {
+      var st = blankState();
+      if (saved) Object.keys(st).forEach(function (k) { if (saved[k] !== undefined) st[k] = saved[k]; });
+      if (!saved && serverProgress && serverProgress.read) st.read = serverProgress.read;
+      ME = u; S = st; DEV.active = u.id; persistDev();
+      lastErr = ''; retryAt = 0; dirty = false;
+      if (tick) stopTimer(false); left = FOCUS_SEC; startedAt = null;
+      $('draft').value = S.draft.text || '';
+      setSaveState(S.draft.savedAt ? 'Draf dipulihkan dari perangkat (tersimpan ' + hhmmss(S.draft.savedAt) + ')' : 'Belum ada draf', S.draft.savedAt ? 'ok' : '');
+      $('serverLog').innerHTML = '<li class="muted">Memuat...</li>';
+      renderUser(); updateCount(); drawTimer(); renderAll();
+      hideGate();
+      toast('Halo, ' + u.name + '.');
+      flush(); loadServerLog();
+      if ($('v-kelas').classList.contains('on') && u.role !== 'dosen') show('home');
+    });
+  }
+
+  function renderUser() {
+    var c = $('userChip');
+    if (!ME) { c.hidden = true; $('tabKelas').hidden = true; return; }
+    c.hidden = false;
+    c.innerHTML = esc(ME.name) + ' <small>' + (ME.role === 'dosen' ? 'Dosen/Tutor' : 'Mahasiswa') + '</small>';
+    $('tabKelas').hidden = ME.role !== 'dosen';
+    $('akunName').textContent = ME.name;
+    $('akunInfo').textContent = 'Peran: ' + (ME.role === 'dosen' ? 'dosen/tutor' : 'mahasiswa') + '. Sinkron terakhir: ' + tgl(ME.lastSync) + '.' + (ME.needLogin ? ' Sesi berakhir, masuk lagi untuk sinkron.' : '');
+    $('deviceUsers').innerHTML = DEV.users.map(function (u) {
+      return '<li><span>' + esc(u.name) + ' <span class="meta">' + (u.role === 'dosen' ? 'dosen/tutor' : 'mahasiswa') + (ME.id === u.id ? ', sedang aktif' : '') + '</span></span>' +
+        (ME.id === u.id ? '' : '<button class="btn small" data-switch="' + esc(u.id) + '">Pakai</button>') + '</li>';
+    }).join('');
+  }
+
+  function submitGate(e) {
+    e.preventDefault();
+    var name = $('gName').value.trim(), pin = $('gPin').value.trim(), msg = $('gMsg');
+    msg.textContent = '';
+    if (name.length < 2) { msg.textContent = 'Isi nama minimal 2 huruf.'; return; }
+    if (!/^\d{4,6}$/.test(pin)) { msg.textContent = 'PIN harus 4 sampai 6 angka.'; return; }
+    var btn = $('gSubmit'); btn.disabled = true;
+    var done = function () { btn.disabled = false; };
+    if (gateMode === 'register') {
+      if ($('gPin2').value.trim() !== pin) { msg.textContent = 'Kedua PIN tidak sama.'; done(); return; }
+      if (!serverOk()) { msg.textContent = 'Pendaftaran perlu koneksi ke peladen. Coba lagi saat daring.'; done(); return; }
+      call('register', name, pin, $('gRole').value, $('gCode').value).then(function (res) { return onSession(res, pin); })
+        .catch(function (err) { msg.textContent = errMsg(err); }).then(done);
+      return;
+    }
+    var local = DEV.users.filter(function (u) { return uname(u.name) === uname(name); })[0];
+    if (serverOk()) {
+      call('login', name, pin).then(function (res) { return onSession(res, pin); })
+        .catch(function (err) { msg.textContent = errMsg(err); }).then(done);
+      return;
+    }
+    if (!local) { msg.textContent = 'Sedang luring. Pengguna ini belum pernah masuk di perangkat ini, jadi perlu masuk sekali saat daring.'; done(); return; }
+    localHash(local.id, pin).then(function (ph) {
+      if (ph !== local.ph) { msg.textContent = 'PIN salah.'; return; }
+      return activate(local).then(function () { toast('Masuk luring. Data akan tersinkron saat daring.'); });
+    }).then(done);
+  }
+
+  function logout() {
+    if (!ME) return;
+    autosave(false);
+    if (S && S.queue.length) { toast('Masih ada ' + S.queue.length + ' kiriman yang belum tersinkron. Sinkronkan dulu sebelum keluar.'); return; }
+    var id = ME.id;
+    DEV.users = DEV.users.filter(function (u) { return u.id !== id; });
+    DEV.active = null; ME = null; S = null;
+    Store.del('state:' + id); Store.del('kelas:' + id);
+    persistDev().then(function () { renderUser(); show('home'); showGate('login', '', 'Anda sudah keluar dari perangkat ini.'); });
+  }
+
+  /* ================= Tab Kelas (dosen) ================= */
+  var KELAS = [];
+  function loadKelas() {
+    if (!ME || ME.role !== 'dosen') return;
+    var cached = Store.get('kelas:' + ME.id);
+    var p = serverOk() && !ME.needLogin
+      ? call('getClassOverview', ME.token).then(function (rows) { Store.set('kelas:' + ME.id, { at: new Date().toISOString(), rows: rows }); return { at: new Date().toISOString(), rows: rows, fresh: true }; })
+      : Promise.reject(new Error('luring'));
+    $('kelasNote').textContent = 'Memuat data kelas...';
+    p.catch(function () { return cached; }).then(function (pack) {
+      if (!pack) { $('kelasNote').textContent = 'Data kelas belum pernah dimuat di perangkat ini. Buka saat daring.'; return; }
+      KELAS = pack.rows || [];
+      $('kelasNote').textContent = (pack.fresh ? 'Data terbaru dari peladen, ' : 'Data tersimpan di perangkat (luring), dimuat ') + tgl(pack.at) + '. Peserta memperbarui datanya saat perangkat mereka tersinkron.';
+      renderKelas();
+    });
+  }
+  function renderKelas() {
+    var tot = data ? data.modules.length : 5;
+    var mhs = KELAS.filter(function (u) { return u.role !== 'dosen'; });
+    var readAvg = mhs.length ? mhs.reduce(function (a, u) { return a + (u.progress ? Object.keys(u.progress.read || {}).length : 0); }, 0) / mhs.length : 0;
+    var subs = mhs.reduce(function (a, u) { return a + (u.count || 0); }, 0);
+    var qd = mhs.reduce(function (a, u) { return a + ((u.progress && u.progress.quizDone) || 0); }, 0);
+    var qc = mhs.reduce(function (a, u) { return a + ((u.progress && u.progress.quizCorrect) || 0); }, 0);
+    $('kelasKpis').innerHTML = [[String(mhs.length), 'mahasiswa terdaftar'], [readAvg.toFixed(1).replace('.', ',') + '/' + tot, 'rata-rata modul selesai'], [qd ? Math.round(qc / qd * 100) + '%' : '-', 'skor kuis kelas'], [String(subs), 'kiriman diterima']]
+      .map(function (k) { return '<div class="kpi"><b>' + esc(k[0]) + '</b><span>' + esc(k[1]) + '</span></div>'; }).join('');
+    $('kelasTable').innerHTML = '<thead><tr><th>Nama</th><th>Peran</th><th>Modul selesai</th><th>Kuis benar</th><th>Target skor</th><th>Fokus</th><th>Target menit</th><th>Draf</th><th>Refleksi</th><th>Media luring</th><th>Kiriman</th><th>Sinkron terakhir</th><th></th></tr></thead><tbody>' +
+      (KELAS.length ? KELAS.map(function (u, i) {
+        var p = u.progress || {};
+        return '<tr><td>' + esc(u.name) + '</td><td>' + (u.role === 'dosen' ? 'dosen/tutor' : 'mahasiswa') + '</td><td>' + (p.read ? Object.keys(p.read).length : 0) + '/' + tot + '</td><td>' + (p.quizCorrect || 0) + '/' + (p.quizDone || 0) + '</td><td>' + (p.targetScore ? p.targetScore + '%' : '-') + '</td><td>' + (p.focusMin || 0) + ' mnt</td><td>' + (p.targetMin ? p.targetMin + ' mnt' : '-') + '</td><td>' + (p.draftWords || 0) + ' kata</td><td>' + (p.reflectAvg == null ? '-' : String(p.reflectAvg).replace('.', ',')) + '</td><td>' + (p.mediaSaved || 0) + (data ? '/' + data.mediaList.length : '') + '</td><td>' + (u.count || 0) + '</td><td>' + tgl(p.updatedAt) + '</td><td>' + (u.count ? '<button class="btn small" data-kdet="' + i + '">Lihat kiriman</button>' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="13" class="muted">Belum ada peserta.</td></tr>') + '</tbody>';
+    $('kelasDetail').innerHTML = '';
+  }
+
+  /* ================= Navigasi & peristiwa ================= */
+  function show(view) {
+    if (view === 'kelas' && (!ME || ME.role !== 'dosen')) view = 'home';
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.classList.toggle('on', v.id === 'v-' + view); });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-view') === view); });
+    if (view === 'modul') { renderModules(); renderMedia(); }
+    if (view === 'tugas') loadServerLog();
+    if (view === 'rencana') { renderProgress(); renderSummary(); }
+    if (view === 'kelas') loadKelas();
+    if (view === 'akun') renderUser();
+    window.scrollTo(0, 0);
+  }
+
+  function goOnline() { renderConn(); retryAt = 0; flush(); autoDownload(); loadServerLog(); renderModules(); renderMedia(); }
+
+  function bind() {
+    $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.getAttribute('data-view')); });
+    document.querySelector('.pillars').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]'); if (!b) return;
+      show(b.getAttribute('data-go'));
+      var s = b.getAttribute('data-s'); if (s) { var t = document.querySelector('#srlTabs [data-s="' + s + '"]'); if (t) t.click(); }
+    });
+    $('hdrSync').addEventListener('click', function () {
+      if (!S) { toast('Masuk dulu untuk menyinkronkan data.'); return; }
+      if (!online()) { toast('Sedang luring. Data aman di perangkat dan terkirim saat sinyal kembali.'); return; }
+      retryAt = 0; S.progDirty = true; flush();
+    });
+    $('targetForm').addEventListener('submit', function (e) {
+      e.preventDefault(); if (!S) return;
+      var mn = Math.max(5, Math.min(600, +$('tMin').value || 0)), md = Math.max(1, Math.min(20, +$('tMods').value || 0)), sc = Math.max(10, Math.min(100, +$('tScore').value || 0));
+      S.target = { min: mn, mods: md, score: sc, setAt: new Date().toISOString() };
+      markProgress(); renderTarget(); renderProgress(); renderConn();
+      toast('Target malam ini: ' + mn + ' menit, ' + md + ' modul, skor kuis ' + sc + '%.');
+      flush();
+    });
+
+    $('simOffline').addEventListener('change', function () {
+      DEV.simOffline = this.checked; persistDev(); renderConn(); renderModules(); renderMedia();
+      toast(DEV.simOffline ? 'Mode luring (simulasi) aktif. Coba buka modul, video mikro, PDF dan kuis.' : 'Kembali daring. Antrean dikirim otomatis, lalu ringkasan capaian diperbarui.');
+      if (!DEV.simOffline) goOnline();
+    });
+    $('simError').addEventListener('change', function () {
+      DEV.simError = this.checked; persistDev(); renderConn();
+      if (!DEV.simError) { retryAt = 0; flush(); }
+    });
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', function () { renderConn(); renderModules(); renderMedia(); });
+
+    $('autoDl').addEventListener('change', function () { DEV.autoDl = this.checked; persistDev(); renderModules(); autoDownload(); });
+    $('modList').addEventListener('click', function (e) {
+      var o = e.target.closest('[data-open]'), s = e.target.closest('[data-save]');
+      if (o) openModule(o.getAttribute('data-open'));
+      if (s) saveModule(s.getAttribute('data-save'));
+    });
+    $('reader').addEventListener('click', function (e) {
+      var d = e.target.closest('[data-done]');
+      if (d) { S.read[d.getAttribute('data-done')] = true; markProgress(); d.textContent = 'Sudah selesai'; renderModules(); renderProgress(); renderKpis(); toast('Kemajuan tercatat.'); flush(); }
+      if (e.target.closest('[data-close]')) { $('reader').hidden = true; PDF.doc = null; CUR = null; }
+      var qa = e.target.closest('[data-qa]');
+      if (qa && !qa.disabled) { var pr = qa.getAttribute('data-qa').split('|'); answerQuiz(pr[0], +pr[1]); }
+      var qr = e.target.closest('[data-qreset]');
+      if (qr) {
+        var mid = qr.getAttribute('data-qreset');
+        Object.keys(S.quiz).forEach(function (k) { if (k.indexOf(mid + 'q') === 0) delete S.quiz[k]; });
+        delete S.quizSent[mid]; markProgress(); renderQuiz(); renderModules(); renderKpis();
+      }
+      var g = e.target.closest('[data-pdfgo]');
+      if (g && PDF.doc) { PDF.page = Math.max(1, Math.min(PDF.doc.numPages, PDF.page + Number(g.getAttribute('data-pdfgo')))); drawPdf(); }
+      if (e.target.closest('[data-pdfopen]') && URLS.pdf) window.open(URLS.pdf, '_blank');
+    });
+    $('mediaList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mdl]'); if (!b) return;
+      var it = mediaItem(b.getAttribute('data-mdl')); delete DL[it.id];
+      downloadMedia(it).then(function (ok) { toast(ok ? 'Tersimpan: ' + it.title : 'Gagal mengunduh: ' + it.title); renderModules(); renderHero(); renderAudio(); requestPersist(); });
+    });
+    $('mediaAll').addEventListener('click', function () { DL = {}; downloadAllMedia(false); });
+    var mArmed = false;
+    $('mediaClear').addEventListener('click', function () {
+      if (!mArmed) { mArmed = true; this.textContent = 'Tekan lagi untuk menghapus'; return; }
+      mArmed = false; this.textContent = 'Hapus media'; clearMedia();
+    });
+
+    $('draft').addEventListener('input', function () { dirty = true; setSaveState('Ada perubahan, menyimpan otomatis...', 'wait'); updateCount(); });
+    setInterval(function () { autosave(false); }, 5000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) autosave(false); });
+    window.addEventListener('pagehide', function () { autosave(false); });
+    $('snapBtn').addEventListener('click', function () { dirty = true; autosave(true); toast('Versi draf disimpan.'); });
+    $('versions').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-restore]'); if (!b) return;
+      var v = S.versions[+b.getAttribute('data-restore')];
+      $('draft').value = v.text; dirty = true; autosave(true); updateCount(); toast('Draf dipulihkan ke versi ' + hhmmss(v.at) + '.');
+    });
+    $('submitBtn').addEventListener('click', function () {
+      var text = $('draft').value.trim();
+      if (words(text) < data.task.minWords) { toast('Draf baru ' + words(text) + ' kata. Minimal ' + data.task.minWords + ' kata.'); return; }
+      autosave(true);
+      enqueue('tugas', data.task.title, text);
+      toast(serverOk() ? 'Tugas dikirim.' : 'Tugas masuk antrean dan akan terkirim otomatis.');
+    });
+    $('syncNow').addEventListener('click', function () { retryAt = 0; if (S) S.progDirty = true; flush(); });
+
+    $('srlTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var s = b.getAttribute('data-s');
+      Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(document.querySelectorAll('.srl'), function (x) { x.classList.toggle('on', x.id === 's-' + s); });
+      if (s === 'monitor') renderProgress();
+    });
+    $('goalForm').addEventListener('submit', function (e) {
+      e.preventDefault(); var v = $('goalInput').value.trim(); if (!v) return;
+      S.goals.push({ text: v, done: false }); $('goalInput').value = ''; markProgress(); renderGoals();
+    });
+    $('goals').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-goal]'), d = e.target.closest('[data-delgoal]');
+      if (c) { S.goals[+c.getAttribute('data-goal')].done = c.checked; markProgress(); renderGoals(); }
+      if (d) { S.goals.splice(+d.getAttribute('data-delgoal'), 1); markProgress(); renderGoals(); }
+    });
+
+    $('tStart').addEventListener('click', function () {
+      if (tick) { stopTimer(false); this.textContent = 'Lanjutkan'; return; }
+      startedAt = startedAt || Date.now(); this.textContent = 'Jeda';
+      var a = $('bgm'); if (a && $('musicOn').checked) a.play().catch(function () {});
+      tick = setInterval(function () {
+        left--; drawTimer();
+        if (left <= 0) { stopTimer(true); left = FOCUS_SEC; startedAt = null; drawTimer(); toast('Sesi fokus selesai. Saatnya istirahat 5 menit.'); }
+      }, 1000);
+    });
+    $('tReset').addEventListener('click', function () {
+      var had = startedAt && left < FOCUS_SEC - 59;
+      stopTimer(had); left = FOCUS_SEC; startedAt = null; drawTimer();
+    });
+    $('musicOn').addEventListener('change', function () {
+      var a = $('bgm');
+      if (!a) { toast('Musik belum tersimpan di perangkat dan Anda sedang luring.'); this.checked = false; return; }
+      if (this.checked && tick) a.play().catch(function () {}); else a.pause();
+    });
+
+    $('refForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var r = { text: $('refText').value.trim(), at: new Date().toISOString() }, n = 0;
+      LIKERT.forEach(function (q, i) { var c = document.querySelector('input[name="q' + i + '"]:checked'); if (c) { r['q' + i] = +c.value; n++; } });
+      if (n < LIKERT.length) { $('refMsg').textContent = 'Jawab ketiga pernyataan dulu.'; return; }
+      S.reflection = r; S.progDirty = true; persist();
+      var avg = ((r.q0 + r.q1 + r.q2) / 3).toFixed(1);
+      enqueue('refleksi', 'Refleksi SRL (rerata ' + avg + ')', r.text || '(tanpa catatan)');
+      $('refMsg').textContent = 'Refleksi tersimpan di perangkat' + (serverOk() ? ' dan dikirim.' : ', akan terkirim saat daring.');
+    });
+
+    var armed = false;
+    $('resetBtn').addEventListener('click', function () {
+      if (!S) return;
+      if (!armed) { armed = true; this.textContent = 'Tekan sekali lagi untuk menghapus'; $('resetMsg').textContent = 'Menghapus draf, antrean, target dan catatan milik ' + ME.name + ' di perangkat ini dan di peladen. Modul dan media tetap tersimpan.'; return; }
+      armed = false; this.textContent = 'Atur ulang data saya';
+      S = blankState(); S.progDirty = false;
+      persist(); $('draft').value = ''; updateCount(); renderAll(); setSaveState('Belum ada draf', '');
+      if (serverOk() && !ME.needLogin) call('resetMyData', ME.token).then(loadServerLog).catch(function () {});
+      $('resetMsg').textContent = 'Data Anda dihapus.';
+    });
+
+    // Akun & gerbang masuk
+    $('userChip').addEventListener('click', function () { show('akun'); });
+    $('switchBtn').addEventListener('click', function () { showGate('login', '', 'Pilih pengguna di perangkat ini atau masuk dengan akun lain.'); });
+    $('logoutBtn').addEventListener('click', logout);
+    $('deviceUsers').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-switch]'); if (!b) return;
+      var u = DEV.users.filter(function (x) { return x.id === b.getAttribute('data-switch'); })[0];
+      if (u) showGate('login', u.name, 'Masukkan PIN ' + u.name + '.');
+    });
+    $('gateTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (b) { setGateMode(b.getAttribute('data-g')); $('gMsg').textContent = ''; } });
+    $('gateDevice').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pick]'); if (!b) return;
+      var u = DEV.users.filter(function (x) { return x.id === b.getAttribute('data-pick'); })[0];
+      if (u) { setGateMode('login'); $('gName').value = u.name; $('gPin').value = ''; $('gPin').focus(); }
+    });
+    $('gRole').addEventListener('change', function () { $('gCodeWrap').hidden = this.value !== 'dosen'; });
+    $('gateForm').addEventListener('submit', submitGate);
+    $('delForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var pin = $('delPin').value.trim();
+      if (!serverOk() || ME.needLogin) { $('delMsg').textContent = 'Penghapusan akun perlu koneksi ke peladen.'; return; }
+      call('deleteMyAccount', ME.token, pin).then(function () {
+        var id = ME.id;
+        DEV.users = DEV.users.filter(function (u) { return u.id !== id; });
+        DEV.active = null; ME = null; S = null;
+        Store.del('state:' + id); Store.del('kelas:' + id);
+        $('delPin').value = ''; $('delMsg').textContent = '';
+        return persistDev().then(function () { renderUser(); show('home'); showGate('login', '', 'Akun dihapus.'); });
+      }).catch(function (err) { $('delMsg').textContent = errMsg(err); });
+    });
+    $('kelasRefresh').addEventListener('click', loadKelas);
+    $('kelasTable').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-kdet]'); if (!b) return;
+      var u = KELAS[+b.getAttribute('data-kdet')];
+      $('kelasDetail').innerHTML = '<div class="panel"><h3>Kiriman terbaru: ' + esc(u.name) + '</h3><ul class="list">' + u.submissions.map(function (s) {
+        return '<li><span><b>' + esc(s.title) + '</b> <span class="meta">' + esc(s.type) + ', ' + s.words + ' kata, diterima ' + tgl(s.receivedAt) + '</span><br><span class="small">' + esc(s.preview) + (s.preview && s.preview.length >= 280 ? '...' : '') + '</span></span></li>';
+      }).join('') + '</ul></div>';
+      $('kelasDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function renderAll() {
+    renderConn(); renderHero(); renderModules(); renderMedia(); renderVersions(); renderQueue(); renderGoals(); renderLikert(); renderProgress(); renderCredits(); renderAudio(); renderUser(); renderTarget(); renderSummary();
+  }
+
+  /* ================= Mulai ================= */
+  function boot() {
+    Store.get('device').then(function (d) {
+      if (d) Object.keys(DEV).forEach(function (k) { if (d[k] !== undefined) DEV[k] = d[k]; });
+      $('simOffline').checked = DEV.simOffline; $('simError').checked = DEV.simError; $('autoDl').checked = DEV.autoDl;
+      return Promise.all([loadMediaStore(), Store.get('modcache').then(function (m) { MODS = m || {}; })]);
+    }).then(function () {
+      var cached = Store.get('appData');
+      var fresh = serverOk() ? call('getAppData').then(function (d) { Store.set('appData', d); return d; }) : Promise.reject();
+      return fresh.catch(function () { return cached; });
+    }).then(function (d) {
+      if (!d) { toast('Buka aplikasi sekali saat daring untuk mengunduh data awal.'); renderConn(); return; }
+      data = d;
+      $('course').textContent = d.course;
+      $('taskTitle').textContent = d.task.title;
+      $('taskInfo').textContent = d.course + '. Tenggat pukul ' + String(d.task.deadlineHour).padStart(2, '0') + ':' + String(d.task.deadlineMinute).padStart(2, '0') + '.';
+      $('taskInstr').textContent = d.task.instructions;
+      renderConn(); renderHero(); renderCredits(); renderAudio(); countdown();
+      setInterval(countdown, 1000);
+      setInterval(function () { flush(); }, 8000);
+      autoDownload();
+      var u = DEV.users.filter(function (x) { return x.id === DEV.active; })[0];
+      if (u) return activate(u);
+      showGate(DEV.users.length ? 'login' : 'register', '', DEV.users.length ? 'Pilih pengguna di perangkat ini atau masuk dengan akun lain.' : 'Selamat datang di Ruang Belajar SRL Luring. Daftar dengan nama dan PIN untuk mulai, atau pilih Masuk bila sudah punya akun.');
+    });
+  }
+
+  /* ================= PWA: service worker dan pemasangan ================= */
+  function setupPwa() {
+    if (CFG.mode === 'pwa' && 'serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (nw) nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) toast('Versi baru aplikasi siap. Muat ulang untuk memakainya.');
+          });
+        });
+      }).catch(function (e) { console.warn('service worker gagal', e); });
+    }
+    var deferred = null, btn = $('installBtn');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e; if (btn) btn.hidden = false;
+    });
+    if (btn) btn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function () { if (btn) btn.hidden = true; toast('Aplikasi terpasang. Buka dari layar utama, juga saat luring.'); });
+  }
+
+  bind();
+  setupPwa();
+  boot();
+})();
+</script>
+
+</body>
+</html>
